@@ -47,3 +47,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs es-beckham-law
 ## 已知限制與下一步
 - 西班牙部分自治區另有特定減免項目，本試算採 Madrid / Catalunya / General 三典型官方級距模型供本機快速損益比對。
 - Beta 轉正式版前需補齊全 18 語系 UI 與 5 角色黑盒假人驗貨（Persona QA）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T22:34:47.442Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/es-beckham-law（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/es-beckham-law/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs es-beckham-law --sync --queue` 投遞至 `webApps` 待合批收錄。
