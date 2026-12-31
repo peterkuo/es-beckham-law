@@ -86,7 +86,8 @@ const messages = {
     "updated": "Update saved. It will apply next time you open the app.",
     "updateFailed": "Update failed. Try again when online.",
     "shareTitle": "ES Beckham Law vs IRPF",
-    "summaryTemplate": "ES Beckham Law vs IRPF ({region})\nGross: {gross} · Foreign passive: {passive}\nBeckham tax: {bTax} · Standard IRPF: {iTax}\nNet diff: {diff}/yr ({sixYr} over 6 yrs)\nBreak-even: {be}"
+    "summaryTemplate": "ES Beckham Law vs IRPF ({region})\nGross: {gross} · Foreign passive: {passive}\nBeckham tax: {bTax} · Standard IRPF: {iTax}\nNet diff: {diff}/yr ({sixYr} over 6 yrs)\nBreak-even: {be}",
+    "shareApp": "Share this app"
   },
   "es": {
     "name": "Español",
@@ -171,7 +172,8 @@ const messages = {
     "updated": "Actualización guardada. Se aplicará en la próxima apertura.",
     "updateFailed": "Error al actualizar. Reinténtalo con conexión.",
     "shareTitle": "Ley Beckham vs IRPF (España)",
-    "summaryTemplate": "Ley Beckham vs IRPF ({region})\nBruto: {gross} · Pasivas ext.: {passive}\nImpuesto Beckham: {bTax} · IRPF general: {iTax}\nDiferencia neta: {diff}/año ({sixYr} en 6 años)\nEquilibrio: {be}"
+    "summaryTemplate": "Ley Beckham vs IRPF ({region})\nBruto: {gross} · Pasivas ext.: {passive}\nImpuesto Beckham: {bTax} · IRPF general: {iTax}\nDiferencia neta: {diff}/año ({sixYr} en 6 años)\nEquilibrio: {be}",
+    "shareApp": "Compartir esta app"
   }
 };
 
