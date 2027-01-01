@@ -1,0 +1,136 @@
+{
+  "appId": "es-beckham-law",
+  "defaultEvaluationDate": "2026-06-01",
+  "defaults": {
+    "grossEmploymentIncomeEur": "100000.00",
+    "yearsNonResidentPrior": "5",
+    "foreignPassiveIncomeEur": "0.00",
+    "spanishSavingsIncomeEur": "0.00",
+    "ssStatus": "standard"
+  },
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "100,000.00",
+        null
+      ],
+      "min": "0",
+      "max": "1000000000",
+      "extra": [
+        ["0", 0],
+        ["100000", 10000000],
+        ["100000.00", 10000000],
+        ["600000.01", 60000001],
+        ["-1.00", null],
+        ["100000.123", null]
+      ],
+      "basis": "ES-EUR-BECKHAM: Strict non-negative EUR parser (0.00..10000000.00, 2 decimal places / cents, ungrouped, unsigned)"
+    },
+    "fields": {
+      "grossEmploymentIncomeEurField": {
+        "field": "grossEmploymentIncomeEur",
+        "outputId": "beckhamTaxEur",
+        "evaluationDate": "2026-06-01",
+        "valid": ["600000.00", 14400000],
+        "cases": [["", null], ["-1.00", null], ["10000000.01", null], ["100,000.00", null], ["100000.123", null]],
+        "basis": "Annual gross employment income in EUR (0.00..10000000.00, ungrouped, <=2dp)"
+      },
+      "yearsNonResidentPriorField": {
+        "field": "yearsNonResidentPrior",
+        "outputId": "eligible",
+        "evaluationDate": "2026-06-01",
+        "valid": ["4", false],
+        "cases": [["", null], ["-1", null], ["51", null], ["4.5", null]],
+        "basis": "Prior tax years non-resident in Spain (integer 0..50; >=5 required under Art. 93 LIRPF / Ley 28/2022)"
+      },
+      "foreignPassiveIncomeEurField": {
+        "field": "foreignPassiveIncomeEur",
+        "outputId": "ordinarySavingsTaxEur",
+        "evaluationDate": "2026-06-01",
+        "valid": ["6000.00", 114000],
+        "cases": [["", null], ["-10.00", null], ["10000000.01", null], ["6,000.00", null]],
+        "basis": "Foreign passive income in EUR (0.00..10000000.00; 0% under Beckham, 19%-30% under ordinary IRPF)"
+      },
+      "spanishSavingsIncomeEurField": {
+        "field": "spanishSavingsIncomeEur",
+        "outputId": "spanishSavingsTaxEur",
+        "evaluationDate": "2026-06-01",
+        "valid": ["6000.00", 114000],
+        "cases": [["", null], ["-10.00", null], ["10000000.01", null], ["6,000.00", null]],
+        "basis": "Spanish-source savings income in EUR (0.00..10000000.00; 19%-30% under both regimes)"
+      },
+      "ssStatusField": {
+        "field": "ssStatus",
+        "outputId": "employeeSsEur",
+        "evaluationDate": "2026-06-01",
+        "valid": ["exempt", 0],
+        "cases": [["", null], ["a1", null], ["none", null]],
+        "basis": "Spanish Seguridad Social status enum (standard / exempt)"
+      }
+    },
+    "boundaries": {
+      "fiveYearEligibilityCliff": {
+        "field": "yearsNonResidentPrior",
+        "outputId": "eligible",
+        "evaluationDate": "2026-06-01",
+        "before": ["4", false],
+        "at": ["5", true],
+        "after": ["6", true],
+        "basis": "Art. 93.1.a LIRPF (Ley 28/2022): >= 5 prior non-resident tax years required"
+      },
+      "sixHundredThousandBracketCliff": {
+        "field": "grossEmploymentIncomeEur",
+        "outputId": "beckhamBracket2TaxEur",
+        "evaluationDate": "2026-06-01",
+        "before": ["599999.99", 0],
+        "at": ["600000.00", 0],
+        "after": ["600001.00", 47],
+        "basis": "Art. 93.2.e LIRPF: 24% up to €600,000.00, 47% on excess above €600,000.00"
+      }
+    }
+  },
+  "cases": [
+    ["O01", "Default & LAW-SPEC Case 1: €100,000, 5y -> eligible=true, €24,000.00 tax, 24.00% eff.", {}, {"eligible": true, "beckhamBracket1TaxEur": 2400000, "beckhamBracket2TaxEur": 0, "beckhamTaxEur": 2400000, "effectiveRateBps": 2400, "employeeSsEur": 397894, "ordinaryIrpfTaxEur": 3215648, "annualSavingsEur": 815648, "sixYearSavingsEur": 4893888, "beckhamNetAnnualEur": 7202106, "ordinaryNetAnnualEur": 6386458}, "100000*24%=24000; SS=3978.94; ordBase=94021.06; ordTax=33210.98-1054.50=32156.48; save=8156.48/yr"],
+    ["O02", "LAW-SPEC Case 2: €600,000 exact ceiling, 5y -> €144,000.00 tax, 24.00% eff.", {"grossEmploymentIncomeEur": "600000.00"}, {"eligible": true, "beckhamBracket1TaxEur": 14400000, "beckhamBracket2TaxEur": 0, "beckhamTaxEur": 14400000, "effectiveRateBps": 2400, "ordinaryIrpfTaxEur": 26303690, "annualSavingsEur": 11903690, "sixYearSavingsEur": 71422140}, "600000*24%=144000; ordBase=594021.06; ordTax=264091.40-1054.50=263036.90; save=119036.90/yr"],
+    ["O03", "LAW-SPEC Case 3: €700,000 spanning €600k -> €144k + €47k = €191,000.00, 27.29% eff.", {"grossEmploymentIncomeEur": "700000.00"}, {"eligible": true, "beckhamBracket1TaxEur": 14400000, "beckhamBracket2TaxEur": 4700000, "beckhamTaxEur": 19100000, "effectiveRateBps": 2729, "ordinaryIrpfTaxEur": 31003690, "annualSavingsEur": 11903690, "sixYearSavingsEur": 71422140}, "600k*24%+100k*47%=191000; 191000/700000=27.2857%->2729 bps"],
+    ["O04", "LAW-SPEC Case 4: €80,000, 6y -> eligible=true, €19,200.00 tax, 24.00% eff.", {"grossEmploymentIncomeEur": "80000.00", "yearsNonResidentPrior": "6"}, {"eligible": true, "beckhamTaxEur": 1920000, "effectiveRateBps": 2400, "ordinaryIrpfTaxEur": 2315648, "annualSavingsEur": 395648, "sixYearSavingsEur": 2373888}, "80000*24%=19200; ordBase=74021.06; ordTax=24210.98-1054.50=23156.48; save=3956.48/yr"],
+    ["O05", "LAW-SPEC Case 5: 4y prior non-residency (<5) -> eligible=false, savings=€0", {"yearsNonResidentPrior": "4"}, {"eligible": false, "beckhamTaxEur": 2400000, "ordinaryIrpfTaxEur": 3215648, "annualSavingsEur": 0, "sixYearSavingsEur": 0}, "Art. 93.1.a LIRPF (Ley 28/2022): 4 < 5 years -> ineligible"],
+    ["O06", "Ineligible 0 years prior non-residency -> eligible=false", {"yearsNonResidentPrior": "0"}, {"eligible": false, "beckhamTaxEur": 2400000, "annualSavingsEur": 0, "sixYearSavingsEur": 0}, "0 prior non-resident years -> ineligible"],
+    ["O07", "Eligible 10 years prior non-residency -> eligible=true", {"yearsNonResidentPrior": "10"}, {"eligible": true, "beckhamTaxEur": 2400000, "annualSavingsEur": 815648}, "10 >= 5 years -> eligible"],
+    ["O08", "Max prior non-residency 50 years -> eligible=true", {"yearsNonResidentPrior": "50"}, {"eligible": true, "beckhamTaxEur": 2400000, "annualSavingsEur": 815648}, "50 >= 5 years -> eligible"],
+    ["O09", "CLIFF €599,999.99 -> all in 24% bracket (€144,000.00 HALF_UP)", {"grossEmploymentIncomeEur": "599999.99"}, {"beckhamBracket1TaxEur": 14400000, "beckhamBracket2TaxEur": 0, "beckhamTaxEur": 14400000, "effectiveRateBps": 2400}, "599999.99*0.24=143999.9976->144000.00 HALF_UP"],
+    ["O10", "CLIFF €600,001.00 -> €144,000.00 + €0.47 = €144,000.47", {"grossEmploymentIncomeEur": "600001.00"}, {"beckhamBracket1TaxEur": 14400000, "beckhamBracket2TaxEur": 47, "beckhamTaxEur": 14400047, "effectiveRateBps": 2400}, "600000*24%+1*47%=144000.47"],
+    ["O11", "High executive €1,000,000 -> €144k + €188k = €332,000.00, 33.20% eff.", {"grossEmploymentIncomeEur": "1000000.00"}, {"beckhamBracket1TaxEur": 14400000, "beckhamBracket2TaxEur": 18800000, "beckhamTaxEur": 33200000, "effectiveRateBps": 3320, "annualSavingsEur": 11903690}, "600k*24%+400k*47%=332000; 332k/1M=33.20%"],
+    ["O12", "Low salary €30,000 -> Ordinary IRPF cheaper (negative annual savings)", {"grossEmploymentIncomeEur": "30000.00"}, {"eligible": true, "beckhamTaxEur": 720000, "employeeSsEur": 195000, "ordinaryIrpfTaxEur": 492600, "annualSavingsEur": -227400, "sixYearSavingsEur": -1364400}, "30000*24%=7200; SS=1950; base=26050; scale=4225.50+5850*30%=5980.50; -1054.50=4926.00; diff=-2274.00"],
+    ["O13", "Mid salary €50,000 -> Ordinary IRPF cheaper than 24% Beckham", {"grossEmploymentIncomeEur": "50000.00"}, {"eligible": true, "beckhamTaxEur": 1200000, "employeeSsEur": 325000, "ordinaryIrpfTaxEur": 1120450, "annualSavingsEur": -79550, "sixYearSavingsEur": -477300}, "50000*24%=12000; SS=3250; base=44750; scale=8725.50+9550*37%=12259.00; -1054.50=11204.50; diff=-795.50"],
+    ["O14", "Near break-even €60,000 -> Ordinary IRPF €14,664.00 vs Beckham €14,400.00", {"grossEmploymentIncomeEur": "60000.00"}, {"eligible": true, "beckhamTaxEur": 1440000, "employeeSsEur": 390000, "ordinaryIrpfTaxEur": 1466400, "annualSavingsEur": 26400, "sixYearSavingsEur": 158400}, "60000*24%=14400; SS=3900; base=54100; scale=8725.50+18900*37%=15718.50; -1054.50=14664.00; save=264.00"],
+    ["O15", "Salary €150,000 -> €36,000.00 Beckham vs €54,656.48 IRPF (+€18,656.48/yr)", {"grossEmploymentIncomeEur": "150000.00"}, {"beckhamTaxEur": 3600000, "ordinaryIrpfTaxEur": 5465648, "annualSavingsEur": 1865648, "sixYearSavingsEur": 11193888}, "150k*24%=36000; ordTax=32156.48+50k*45%=54656.48; save=18656.48"],
+    ["O16", "Salary €250,000 -> €60,000.00 Beckham vs €99,656.48 IRPF (+€39,656.48/yr)", {"grossEmploymentIncomeEur": "250000.00"}, {"beckhamTaxEur": 6000000, "ordinaryIrpfTaxEur": 9965648, "annualSavingsEur": 3965648}, "250k*24%=60000; ordTax=54656.48+100k*45%=99656.48; save=39656.48"],
+    ["O17", "A1 Posted Worker (SS exempt) €100,000 -> SS €0, ordTax €33,947.00, save €9,947.00", {"ssStatus": "exempt"}, {"employeeSsEur": 0, "beckhamTaxEur": 2400000, "ordinaryIrpfTaxEur": 3394700, "annualSavingsEur": 994700, "beckhamNetAnnualEur": 7600000, "ordinaryNetAnnualEur": 6605300}, "No SS deduction in ord IRPF: base=98000; scale=17901.50+38000*45%=35001.50; -1054.50=33947.00"],
+    ["O18", "A1 Posted Worker (SS exempt) €60,000 -> ordTax €16,107.00 vs €14,400.00 (+€1,707.00)", {"grossEmploymentIncomeEur": "60000.00", "ssStatus": "exempt"}, {"employeeSsEur": 0, "beckhamTaxEur": 1440000, "ordinaryIrpfTaxEur": 1610700, "annualSavingsEur": 170700}, "base=58000; scale=8725.50+22800*37%=17161.50; -1054.50=16107.00"],
+    ["O19", "Foreign passive €6,000 (19% bracket) -> €0 Beckham, +€1,140.00 IRPF savings tax", {"foreignPassiveIncomeEur": "6000.00"}, {"beckhamTaxEur": 2400000, "spanishSavingsTaxEur": 0, "ordinarySavingsTaxEur": 114000, "ordinaryIrpfTaxEur": 3329648, "annualSavingsEur": 929648}, "6000*19%=1140 exempt under Beckham"],
+    ["O20", "Foreign passive €50,000 (19%/21%) -> €0 Beckham, +€10,380.00 IRPF savings tax", {"foreignPassiveIncomeEur": "50000.00"}, {"beckhamTaxEur": 2400000, "ordinarySavingsTaxEur": 1038000, "ordinaryIrpfTaxEur": 4253648, "annualSavingsEur": 1853648}, "6k*19%+44k*21%=1140+9240=10380 exempt under Beckham"],
+    ["O21", "Foreign passive €200,000 (up to 23%) -> €0 Beckham, +€44,880.00 IRPF savings tax", {"foreignPassiveIncomeEur": "200000.00"}, {"beckhamTaxEur": 2400000, "ordinarySavingsTaxEur": 4488000, "ordinaryIrpfTaxEur": 7703648, "annualSavingsEur": 5303648}, "10380+150k*23%=44880 exempt under Beckham"],
+    ["O22", "Foreign passive €300,000 (up to 27%) -> €0 Beckham, +€71,880.00 IRPF savings tax", {"foreignPassiveIncomeEur": "300000.00"}, {"beckhamTaxEur": 2400000, "ordinarySavingsTaxEur": 7188000, "ordinaryIrpfTaxEur": 10403648, "annualSavingsEur": 8003648}, "44880+100k*27%=71880 exempt under Beckham"],
+    ["O23", "Foreign passive €400,000 (Ley 7/2024 30% top bracket) -> +€101,880.00 IRPF savings tax", {"foreignPassiveIncomeEur": "400000.00"}, {"beckhamTaxEur": 2400000, "ordinarySavingsTaxEur": 10188000, "ordinaryIrpfTaxEur": 13403648, "annualSavingsEur": 11003648}, "71880+100k*30%=101880 (2025-2026 30% top savings rate)"],
+    ["O24", "Spanish savings €50,000 -> taxed €10,380.00 under BOTH regimes (net diff unchanged)", {"spanishSavingsIncomeEur": "50000.00"}, {"spanishSavingsTaxEur": 1038000, "beckhamTaxEur": 3438000, "effectiveRateBps": 2292, "ordinarySavingsTaxEur": 1038000, "ordinaryIrpfTaxEur": 4253648, "annualSavingsEur": 815648}, "Spanish-source savings taxed at 19-21% = 10380 under both; 34380/150000=22.92%"],
+    ["O25", "Spanish savings €400,000 (30% top bracket) -> €101,880.00 under both regimes", {"spanishSavingsIncomeEur": "400000.00"}, {"spanishSavingsTaxEur": 10188000, "beckhamTaxEur": 12588000, "effectiveRateBps": 2518, "ordinarySavingsTaxEur": 10188000, "annualSavingsEur": 815648}, "24000+101880=125880; 125880/500000=25.176%->2518 bps"],
+    ["O26", "Mixed foreign €40k + Spanish €10k savings -> Beckham taxes €10k (€1,980), IRPF taxes €50k (€10,380)", {"foreignPassiveIncomeEur": "40000.00", "spanishSavingsIncomeEur": "10000.00"}, {"spanishSavingsTaxEur": 198000, "beckhamTaxEur": 2598000, "ordinarySavingsTaxEur": 1038000, "ordinaryIrpfTaxEur": 4253648, "annualSavingsEur": 1655648}, "6k*19%+4k*21%=1980 on ES savings; 10380 on combined 50k in IRPF; extra savings=8400"],
+    ["O27", "Low salary €40,000 + €30,000 foreign passive -> Beckham wins via foreign exemption", {"grossEmploymentIncomeEur": "40000.00", "foreignPassiveIncomeEur": "30000.00"}, {"beckhamTaxEur": 960000, "employeeSsEur": 260000, "ordinaryGeneralTaxEur": 774500, "ordinarySavingsTaxEur": 618000, "ordinaryIrpfTaxEur": 1392500, "annualSavingsEur": 432500}, "40k*24%=9600; SS=2600; base=35400; scale=8725.50+200*37%=8799.50-1054.50=7745.00; sav=6180; total=13925; save=4325"],
+    ["O28", "HALF_UP cent rounding: €33,333.33 -> 24% = €7,999.9992 -> €8,000.00", {"grossEmploymentIncomeEur": "33333.33"}, {"beckhamBracket1TaxEur": 800000, "beckhamTaxEur": 800000, "effectiveRateBps": 2400}, "33333.33*0.24=7999.9992->8000.00"],
+    ["O29", "HALF_UP cent rounding above €600k: €600,000.05 -> €144,000.00 + €0.02 = €144,000.02", {"grossEmploymentIncomeEur": "600000.05"}, {"beckhamBracket1TaxEur": 14400000, "beckhamBracket2TaxEur": 2, "beckhamTaxEur": 14400002}, "0.05*0.47=0.0235->0.02"],
+    ["O30", "ZERO BOUNDARY: €0 all incomes -> all taxes and rates €0 / 0 bps", {"grossEmploymentIncomeEur": "0.00"}, {"eligible": true, "beckhamTaxEur": 0, "effectiveRateBps": 0, "employeeSsEur": 0, "ordinaryIrpfTaxEur": 0, "annualSavingsEur": 0, "sixYearSavingsEur": 0, "beckhamNetAnnualEur": 0, "ordinaryNetAnnualEur": 0}, "Zero inputs produce zero outputs safely without div-by-zero"],
+    ["O31", "Zero employment + €50,000 foreign passive -> €0 Beckham vs €10,380 IRPF", {"grossEmploymentIncomeEur": "0.00", "foreignPassiveIncomeEur": "50000.00"}, {"beckhamTaxEur": 0, "effectiveRateBps": 0, "ordinaryIrpfTaxEur": 1038000, "annualSavingsEur": 1038000, "beckhamNetAnnualEur": 5000000}, "Only foreign passive income: 0% under Beckham"],
+    ["O32", "MAX BOUNDARY: €2,000,000 employment -> €144k + €658k = €802,000.00, 40.10% eff.", {"grossEmploymentIncomeEur": "2000000.00"}, {"beckhamBracket1TaxEur": 14400000, "beckhamBracket2TaxEur": 65800000, "beckhamTaxEur": 80200000, "effectiveRateBps": 4010, "annualSavingsEur": 11903690}, "600k*24%+1400k*47%=802000; 802k/2M=40.10%"],
+    ["O33", "WINDOW START 2023-01-01 (Ley 28/2022 effective date): Default €100,000", {}, {"eligible": true, "beckhamTaxEur": 2400000, "effectiveRateBps": 2400}, "Active on effective start date 2023-01-01", "2023-01-01", "boundary"],
+    ["O34", "WINDOW END 2026-12-31: €700,000 spanning €600k", {"grossEmploymentIncomeEur": "700000.00"}, {"eligible": true, "beckhamTaxEur": 19100000, "effectiveRateBps": 2729}, "Active on effective end date 2026-12-31", "2026-12-31", "boundary"]
+  ]
+}

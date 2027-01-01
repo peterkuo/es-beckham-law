@@ -1,228 +1,218 @@
 <!doctype html>
-<html lang="en">
+<html lang="es" data-region="ES">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="ES Beckham Law vs IRPF — compare Spain's 24%/47% Special Expat Tax Regime against standard progressive IRPF by autonomous community and find your exact break-even salary offline.">
+  <meta name="theme-color" content="#b91c1c">
+  <meta name="description" content="Calculate Spain's Beckham Law special expat tax regime (Art. 93 LIRPF: 24% up to €600k, 47% above, 5-year prior non-residency check, 6-year savings, 0% foreign passive income) vs. 2026 ordinary IRPF offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="ES Beckham Law vs IRPF">
-  <meta property="og:description" content="Compare Spain's 24%/47% Beckham Law against progressive IRPF across Madrid, Catalunya, and General scales offline.">
-  <title>ES Beckham Law vs IRPF</title>
+  <meta property="og:title" content="Ley Beckham vs IRPF 2026 (España)">
+  <meta property="og:description" content="Calculadora offline de la Ley Beckham (Art. 93 LIRPF: 24% hasta €600.000, 47% exceso, 5 años no residente, 6 ejercicios) frente al IRPF ordinario 2026.">
+  <title>Ley Beckham vs IRPF 2026 (España)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
-  <script defer src="./versions.js"></script>
   <!-- /web:head -->
 </head>
 <body>
-  <main>
+  <a class="skip-link" href="#main" data-text="skipToMain">Ir a la calculadora</a>
+  <main id="main">
     <header class="topbar">
       <div class="brand">
         <div class="title-row">
-          <strong id="appTitle">ES Beckham Law vs IRPF</strong>
-          <span class="region-badge" data-text="regionBadge">ES Only</span>
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M7 8h10M7 12h10M7 16h6" fill="none"></path>
+          </svg>
+          <strong data-text="appName">Ley Beckham vs IRPF</strong>
         </div>
-        <span class="ver-wrap" dir="ltr">
-          <small id="version"></small>
-          <small class="beta-tag">· Beta</small>
-          <small class="byline">by TaiOne</small>
-        </span>
+        <span class="sub" data-text="appSub">España · Art. 93 LIRPF (24% hasta €600k / 47% exceso · 5 años no residente · 6 años)</span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
-        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+        <label class="sr-only" for="langSelect" data-text="langLabel">Idioma</label>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="es" selected>Español</option>
+          <option value="en">EN</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="es-beckham-law-offline.html" data-text="offlineSave" data-title="offlineTitle">Versión offline</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">Acerca de</button>
       </div>
     </header>
 
-    <section class="card hero-card" aria-live="polite">
-      <div class="hero-head">
-        <span id="heroLabel" class="label" data-text="heroLabelBeckham">Annual tax saved with Beckham Law</span>
-        <span id="statusPill" class="status-pill" data-status="beckham">Beckham Law wins</span>
-      </div>
-      <div class="hero-metric">
-        <output id="annualDiffValue" dir="ltr">+€0</output>
-        <span id="diffSubLabel" class="sub-metric"></span>
-      </div>
-      <div class="hero-foot">
-        <div class="foot-item">
-          <span id="sixYearLabel" class="muted" data-text="sixYearLabel">6-year cumulative impact</span>
-          <strong id="sixYearValue" class="num" dir="ltr">+€0</strong>
-        </div>
-        <div class="foot-item foot-right">
-          <span id="breakEvenLabel" class="muted" data-text="breakEvenLabel">Break-even salary</span>
-          <strong id="breakEvenValue" class="num" dir="ltr">€0</strong>
-        </div>
-      </div>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">AEAT Art. 93 LIRPF (Ley 28/2022, 2023–2026): 24% ≤ €600k · 47% > €600k · ≥5 años no residente · 6 años · Modelo 149 (6 meses)</span>
+    </div>
+
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
+
+    <section class="mobile-summary-strip" aria-label="Resumen Ley Beckham">
+      <div class="ms-item"><span data-text="msTax">Cuota Beckham</span><strong id="msTaxVal">€24,000.00</strong></div>
+      <div class="ms-item"><span data-text="msSavings">Ahorro/año</span><strong id="msSavingsVal">+€8,156.48</strong></div>
+      <div class="ms-item"><span data-text="msStatus">Estado</span><strong id="msStatusVal">Sí · 24.00%</strong></div>
     </section>
 
-    <section class="card controls-card">
-      <div class="field">
-        <span class="label" data-text="regionLabel">Autonomous Community (IRPF scale)</span>
-        <div class="region-grid" role="group">
-          <button type="button" class="seg-btn" data-region-opt="madrid">
-            <strong data-text="regionMadrid">Madrid</strong>
-            <small data-text="regionMadridSub">Lower regional</small>
-          </button>
-          <button type="button" class="seg-btn" data-region-opt="catalunya">
-            <strong data-text="regionCatalunya">Catalunya</strong>
-            <small data-text="regionCatalunyaSub">Higher regional</small>
-          </button>
-          <button type="button" class="seg-btn" data-region-opt="general">
-            <strong data-text="regionGeneral">General</strong>
-            <small data-text="regionGeneralSub">Standard 19–47%</small>
-          </button>
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">Ingresos y Requisitos (Art. 93 LIRPF)</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">Restablecer</button>
         </div>
-      </div>
 
-      <div class="num-grid">
-        <div class="field">
-          <label for="salary" class="label" data-text="salaryLabel">Annual gross salary (EUR)</label>
-          <div class="stepper">
-            <button id="salaryDown" type="button" aria-label="-5000">−5k</button>
-            <input id="salary" type="number" inputmode="numeric" min="15000" max="2000000" step="1000" value="90000">
-            <button id="salaryUp" type="button" aria-label="+5000">+5k</button>
+        <div class="preset-row" role="group" aria-label="Escenarios rápidos">
+          <button type="button" class="chip" data-preset="expat100k" data-text="preset100k">€100k · 5 años</button>
+          <button type="button" class="chip" data-preset="ceiling600k" data-text="preset600k">Tope €600k</button>
+          <button type="button" class="chip" data-preset="exec700k" data-text="preset700k">€700k + €50k ext.</button>
+          <button type="button" class="chip" data-preset="ineligible4y" data-text="preset4y">4 años (No apto)</button>
+        </div>
+
+        <div class="fields-grid">
+          <div class="field">
+            <label for="grossEmploymentIncomeEur" data-text="lblGross">Salario bruto anual (EUR)</label>
+            <input id="grossEmploymentIncomeEur" name="grossEmploymentIncomeEur" type="text" inputmode="decimal" autocomplete="off" value="100000.00">
+            <small class="hint" data-text="hintGross">Rendimientos del trabajo anuales sin separador de miles (0–10000000.00, hasta 2 decimales).</small>
           </div>
-          <input id="salaryRange" type="range" min="25000" max="300000" step="1000" value="90000" aria-label="Gross salary slider">
-        </div>
-
-        <div class="field">
-          <label for="passive" class="label" data-text="passiveLabel">Foreign passive income (€/yr)</label>
-          <div class="stepper">
-            <button id="passiveDown" type="button" aria-label="-2000">−2k</button>
-            <input id="passive" type="number" inputmode="numeric" min="0" max="1000000" step="500" value="0">
-            <button id="passiveUp" type="button" aria-label="+2000">+2k</button>
+          <div class="field">
+            <label for="yearsNonResidentPrior" data-text="lblYears">Años previos no residente</label>
+            <input id="yearsNonResidentPrior" name="yearsNonResidentPrior" type="text" inputmode="numeric" autocomplete="off" value="5">
+            <small class="hint" data-text="hintYears">Mínimo legal: 5 períodos impositivos previos sin residencia en España (Ley 28/2022).</small>
           </div>
-          <small id="passiveNote" class="muted" data-text="passiveHint">0% Spanish tax under Beckham; 19–30% under IRPF</small>
+          <div class="field">
+            <label for="foreignPassiveIncomeEur" data-text="lblForeign">Rentas pasivas extranjeras (EUR)</label>
+            <input id="foreignPassiveIncomeEur" name="foreignPassiveIncomeEur" type="text" inputmode="decimal" autocomplete="off" value="0.00">
+            <small class="hint" data-text="hintForeign">Dividendos/intereses/ganancias fuera de España: 0% con Beckham vs 19%–30% en IRPF.</small>
+          </div>
+          <div class="field">
+            <label for="spanishSavingsIncomeEur" data-text="lblSpanishSavings">Ahorro de fuente española (EUR)</label>
+            <input id="spanishSavingsIncomeEur" name="spanishSavingsIncomeEur" type="text" inputmode="decimal" autocomplete="off" value="0.00">
+            <small class="hint" data-text="hintSpanishSavings">Dividendos/intereses/ganancias en España: tributan al 19%–30% en ambos regímenes.</small>
+          </div>
+          <div class="field field-wide">
+            <label for="ssStatus" data-text="lblSsStatus">Seguridad Social (comparativa IRPF)</label>
+            <select id="ssStatus" name="ssStatus">
+              <option value="standard" data-text="ssStandard" selected>SS Estándar (6,50%)</option>
+              <option value="exempt" data-text="ssExempt">Exento SS (A1 / €0)</option>
+            </select>
+            <small class="hint" data-text="hintSsStatus">En IRPF ordinario la SS empleado (6,50% tope €61.214,40) es deducible; bajo Ley Beckham no deduce.</small>
+          </div>
         </div>
-      </div>
-    </section>
 
-    <section class="card chart-card">
-      <div class="chart-head">
-        <h2 class="chart-title" data-text="chartTitle">Annual Income Tax Curve</h2>
-        <div class="legend" dir="ltr">
-          <span class="leg-item"><i class="swatch swatch-beckham"></i><span data-text="chartLegendBeckham">Beckham (24%/47%)</span></span>
-          <span class="leg-item"><i class="swatch swatch-irpf"></i><span data-text="chartLegendIrpf">Standard IRPF</span></span>
-          <span class="leg-item"><i class="swatch swatch-be"></i><span data-text="chartLegendBreakEven">Break-even</span></span>
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">Guardar en este navegador</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">Borrar datos</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">¿Confirmar borrado?</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">Cancelar</button>
+          </div>
         </div>
-      </div>
+      </section>
 
-      <div class="svg-wrap">
-        <svg id="taxSvg" viewBox="0 0 640 246" role="img" aria-label="Beckham Law vs Standard IRPF annual tax chart"></svg>
-      </div>
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">Resultado Ley Beckham vs IRPF (2026)</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">Copiar</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">Exportar CSV</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">Compartir</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">Imprimir A4</button>
+          </div>
+        </div>
 
-      <div class="inspect-bar">
-        <label for="inspectGross" class="label" data-text="inspectLabel">Inspect salary on curve</label>
-        <strong id="inspectVal" class="num" dir="ltr">€90,000</strong>
-      </div>
-      <input id="inspectGross" type="range" min="25000" max="200000" step="1000" value="90000">
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
 
-      <div class="breakdown-grid">
-        <div class="bd-cell">
-          <span data-text="bdBeckhamTax">Beckham tax</span>
-          <strong id="bdBeckhamTax" class="num accent-text" dir="ltr">€0</strong>
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiBeckhamTax">Cuota anual Ley Beckham</span>
+            <strong id="kpiBeckhamTaxVal" class="kpi-value">€24,000.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiAnnualSavings">Ahorro anual vs IRPF</span>
+            <strong id="kpiAnnualSavingsVal" class="kpi-value">+€8,156.48</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiSixYear">Impacto 6 ejercicios</span>
+            <strong id="kpiSixYearVal" class="kpi-value">+€48,938.88</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiEligibility">Elegibilidad / Tipo efectivo</span>
+            <strong id="kpiEligibilityVal" class="kpi-value">Elegible · 24.00%</strong>
+          </div>
         </div>
-        <div class="bd-cell">
-          <span data-text="bdIrpfTax">Standard IRPF tax</span>
-          <strong id="bdIrpfTax" class="num" dir="ltr">€0</strong>
-        </div>
-        <div class="bd-cell">
-          <span data-text="bdBeckhamNet">Beckham net / yr</span>
-          <strong id="bdBeckhamNet" class="num" dir="ltr">€0</strong>
-        </div>
-        <div class="bd-cell">
-          <span data-text="bdIrpfNet">IRPF net / yr</span>
-          <strong id="bdIrpfNet" class="num" dir="ltr">€0</strong>
-        </div>
-      </div>
 
-      <div class="action-row">
-        <button id="shareBtn" type="button" class="btn-primary">
-          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
-          <span data-text="shareBtn">Share result</span>
-        </button>
-        <button id="copySummary" type="button" class="btn-secondary">
-          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          <span data-text="copySummary">Copy summary</span>
-        </button>
-        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
-      </div>
-      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">Desglose Legal (Art. 93 LIRPF vs IRPF 2026)</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowEligible">Elegibilidad (≥5 años no residente)</dt><dd id="rowEligibleVal">—</dd></div>
+            <div><dt data-text="rowB1">Tramo Beckham 24% (hasta €600.000)</dt><dd id="rowB1Val">—</dd></div>
+            <div><dt data-text="rowB2">Tramo Beckham 47% (exceso > €600.000)</dt><dd id="rowB2Val">—</dd></div>
+            <div><dt data-text="rowSpSav">Cuota ahorro fuente española (19%–30%)</dt><dd id="rowSpSavVal">—</dd></div>
+            <div><dt data-text="rowBeckhamTotal">Cuota total Ley Beckham</dt><dd id="rowBeckhamTotalVal">—</dd></div>
+            <div><dt data-text="rowEffRate">Tipo efectivo Ley Beckham</dt><dd id="rowEffRateVal">—</dd></div>
+            <div><dt data-text="rowSs">Seguridad Social empleado (2026)</dt><dd id="rowSsVal">—</dd></div>
+            <div><dt data-text="rowOrdGen">IRPF ordinario (escala general 19%–47%)</dt><dd id="rowOrdGenVal">—</dd></div>
+            <div><dt data-text="rowOrdSav">IRPF ordinario (ahorro mundial 19%–30%)</dt><dd id="rowOrdSavVal">—</dd></div>
+            <div><dt data-text="rowOrdTotal">Cuota total IRPF ordinario</dt><dd id="rowOrdTotalVal">—</dd></div>
+            <div><dt data-text="rowNetBeckham">Neto anual estimado (Ley Beckham)</dt><dd id="rowNetBeckhamVal">—</dd></div>
+            <div><dt data-text="rowNetOrd">Neto anual estimado (IRPF ordinario)</dt><dd id="rowNetOrdVal">—</dd></div>
+          </dl>
+        </div>
+
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">Portapapeles bloqueado — selecciona y copia el texto:</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">Cerrar</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">Base Legal (2023–2026) y Límites de Alcance</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://sede.agenciatributaria.gob.es/Sede/irpf/regimen-especial-trabajadores-desplazados.html" target="_blank" rel="noopener noreferrer">Agencia Tributaria (AEAT) — Régimen especial trabajadores desplazados (Art. 93 LIRPF: 24% hasta €600.000, 47% exceso, 6 años, Modelo 149)</a></li>
+        <li><a href="https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764" target="_blank" rel="noopener noreferrer">BOE — Ley 35/2006 del IRPF, Art. 93 (modificado por Ley 28/2022 — 5 años previos no residente; Base del Ahorro 19%–30% por Ley 7/2024)</a></li>
+      </ul>
     </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-
-    <section class="help-section">
-      <h3 data-text="familyHeading">Personal Allowance (Standard IRPF)</h3>
-      <div class="rule-list" role="group">
-        <button type="button" class="rule-btn" data-child="false" data-text="familySingle">Single / General (€5,550 min.)</button>
-        <button type="button" class="rule-btn" data-child="true" data-text="familyChild">With 1 Dependent Child (€7,950 min.)</button>
-      </div>
-
-      <h3 data-text="ssHeading">Spanish Social Security (Seguridad Social)</h3>
-      <div class="rule-list" role="group">
-        <button type="button" class="rule-btn" data-ss-exempt="false" data-text="ssStandard">Spanish SS (~6.50%, capped at €61,214)</button>
-        <button type="button" class="rule-btn" data-ss-exempt="true" data-text="ssExempt">A1 Posted / SS Exempt (€0)</button>
-      </div>
-      <p data-text="rulesNote"></p>
-    </section>
-
-    <section class="help-section">
-      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
-      <p data-text="regionNotice"></p>
-    </section>
-
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">Acerca de</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">Cerrar</button>
+    </div>
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>es-beckham-law-art93-2026</code> · <span id="activeVersion">v004</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="es-beckham-law.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">Actualizaciones automáticas online</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">Buscar actualizaciones</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-
-    <footer>
-      <p class="help-share-row"><button type="button" id="helpShareApp" class="help-share-app" data-text="shareApp">Share this app</button></p>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=es-beckham-law&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
-  </div>
 </body>
 </html>

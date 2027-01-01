@@ -1,235 +1,156 @@
-'use strict';
-
-// Spain Beckham Law (Art. 93 LIRPF) vs Standard Progressive IRPF (2025-2026) engine.
-// All monetary values are in EUR internally.
-const REGIONS = ['madrid', 'catalunya', 'general'];
-const BECKHAM_CAP = 600000;
-const BECKHAM_LOW_RATE = 0.24;
-const BECKHAM_HIGH_RATE = 0.47;
-
-// 2025-2026 employee Social Security rate (~6.50% incl. MEI) & max contribution base.
-const SS_RATE = 0.065;
-const SS_MAX_BASE = 61214;
-
-// State (Estatal) 50% general scale (Ley 35/2006 / 2025-2026).
-const STATE_SCALE = [
-  [12450, 0.095],
-  [20200, 0.120],
-  [35200, 0.150],
-  [60000, 0.185],
-  [300000, 0.225],
-  [Infinity, 0.245]
-];
-
-// Regional (Autonómica) 50% general scales (2025-2026 benchmarks).
-const REGION_SCALES = {
-  madrid: [
-    [12960.45, 0.085],
-    [18433.20, 0.107],
-    [34350.45, 0.128],
-    [55601.85, 0.174],
-    [Infinity, 0.205]
-  ],
-  catalunya: [
-    [12500, 0.095],
-    [22000, 0.125],
-    [33000, 0.160],
-    [53407.20, 0.190],
-    [90000, 0.215],
-    [120000, 0.235],
-    [175000, 0.245],
-    [Infinity, 0.255]
-  ],
-  general: [
-    [12450, 0.095],
-    [20200, 0.120],
-    [35200, 0.150],
-    [60000, 0.185],
-    [300000, 0.225],
-    [Infinity, 0.245]
-  ]
-};
-
-// 2025-2026 Spanish savings / passive income scale (Base del Ahorro).
-const SAVINGS_SCALE = [
-  [6000, 0.19],
-  [50000, 0.21],
-  [200000, 0.23],
-  [300000, 0.27],
-  [Infinity, 0.30]
-];
-
-function clampNumber(val, min, max, fallback) {
-  const n = Number(val);
-  if (!Number.isFinite(n)) return fallback;
-  return Math.min(max, Math.max(min, n));
-}
-
-function normalizeConfig(input = {}) {
-  const grossSalary = Math.round(clampNumber(input.grossSalary, 15000, 2000000, 90000));
-  const foreignPassive = Math.round(clampNumber(input.foreignPassive, 0, 1000000, 0));
-  const region = REGIONS.includes(input.region) ? input.region : 'madrid';
-  const hasChild = Boolean(input.hasChild);
-  const ssExempt = Boolean(input.ssExempt);
-  const chartMax = grossSalary > 200000 ? 750000 : 200000;
-  const inspectGross = Math.round(clampNumber(input.inspectGross, 25000, chartMax, Math.min(chartMax, Math.max(25000, grossSalary))));
-  return { grossSalary, foreignPassive, region, hasChild, ssExempt, inspectGross };
-}
-
-function calcBracketTax(amount, brackets) {
-  let remaining = Math.max(0, amount);
-  let prev = 0;
-  let tax = 0;
-  for (const [cap, rate] of brackets) {
-    if (remaining <= prev) break;
-    const slice = Math.min(remaining, cap) - prev;
-    if (slice > 0) tax += slice * rate;
-    prev = cap;
+/* Auto-generated single-engine calc.js by webapp-kit/tools/compile-calc.mjs (v1.2).
+ * Source of truth: tools/calculator-kit/descriptor.json -> calc-descriptor.js + calc-kit.js.
+ */
+(function (root, factory) {
+  const api = factory(root);
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
   }
-  return tax;
-}
+  root.esBeckhamLawCalc = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, (root) => {
+  'use strict';
 
-function calcSocialSecurity(gross, ssExempt) {
-  if (ssExempt || gross <= 0) return 0;
-  return Math.round(Math.min(gross, SS_MAX_BASE) * SS_RATE);
-}
+  const CK = (typeof module === 'object' && module.exports)
+    ? require('./calc-kit.js')
+    : root.CalculatorKit;
+  const DESC = (typeof module === 'object' && module.exports)
+    ? require('./calc-descriptor.js')
+    : root.CalculatorDescriptor;
 
-// Low-income earned work reduction (Art. 20 LIRPF, 2024-2026 thresholds).
-function workIncomeReduction(rnt) {
-  if (rnt <= 0) return 0;
-  if (rnt <= 14852) return 7302;
-  if (rnt <= 17673.52) return Math.max(0, 7302 - 1.75 * (rnt - 14852));
-  if (rnt <= 19747.50) return Math.max(0, 2364.34 - 1.14 * (rnt - 17673.52));
-  return 0;
-}
+  if (!CK || !DESC) {
+    throw new Error('es-beckham-law: calc-kit.js and calc-descriptor.js must be loaded before calc.js');
+  }
 
-function evaluateRegime(grossInput, options = {}) {
-  const gross = Math.max(0, Math.round(Number(grossInput) || 0));
-  const foreignPassive = Math.max(0, Math.round(Number(options.foreignPassive) || 0));
-  const region = REGIONS.includes(options.region) ? options.region : 'madrid';
-  const hasChild = Boolean(options.hasChild);
-  const ssExempt = Boolean(options.ssExempt);
+  const engine = CK.createCalculatorEngine(DESC);
 
-  const socialSec = calcSocialSecurity(gross, ssExempt);
-  const totalIncome = gross + foreignPassive;
+  const LAW_META = Object.freeze({
+    ruleSetId: "es-beckham-law-art93-2026",
+    region: "ES",
+    taxYear: 2026,
+    effectiveFrom: "2023-01-01",
+    effectiveTo: "2026-12-31",
+    reviewDue: "2027-01-15",
+    authority: "Agencia Tributaria (AEAT) — Ley 35/2006 del IRPF Art. 93 (Ley 28/2022)",
+    officialUrl: "https://sede.agenciatributaria.gob.es/Sede/irpf/regimen-especial-trabajadores-desplazados.html",
+    currency: "EUR",
+    timeZone: "Europe/Madrid"
+  });
 
-  // 1. Beckham Law (Art. 93 LIRPF): flat 24% <= 600k, 47% > 600k; 0% on foreign passive; no SS/personal deductions.
-  const beckhamTax = Math.round(
-    Math.min(gross, BECKHAM_CAP) * BECKHAM_LOW_RATE +
-    Math.max(0, gross - BECKHAM_CAP) * BECKHAM_HIGH_RATE
-  );
-  const beckhamNet = Math.max(0, totalIncome - beckhamTax - socialSec);
-  const beckhamEffRate = totalIncome > 0 ? (beckhamTax / totalIncome) * 100 : 0;
+  const STORAGE_KEYS = Object.freeze({
+    stateV2: 'es-beckham-law-state-v2',
+    mirrorV2: 'es-beckham-law-mirror-v2',
+    optIn: 'es-beckham-law-optin-v2',
+    optInGen: 'es-beckham-law-optingen-v2',
+    lang: 'es-beckham-law-lang-v1'
+  });
 
-  // 2. Standard Progressive IRPF (2025-2026)
-  const workExpenses = Math.min(gross, socialSec + 2000);
-  const rnt = Math.max(0, gross - workExpenses);
-  const reduction = workIncomeReduction(rnt);
-  const baseGeneral = Math.max(0, rnt - reduction);
-  const minimoPersonal = hasChild ? 7950 : 5550;
+  const DEFAULTS = Object.freeze({
+  "grossEmploymentIncomeEur": "100000.00",
+  "yearsNonResidentPrior": "5",
+  "foreignPassiveIncomeEur": "0.00",
+  "spanishSavingsIncomeEur": "0.00",
+  "ssStatus": "standard"
+});
 
-  const stateScale = STATE_SCALE;
-  const regScale = REGION_SCALES[region];
+  const PRESETS = Object.freeze({
+  "expat100k": {
+    "grossEmploymentIncomeEur": "100000.00",
+    "yearsNonResidentPrior": "5",
+    "foreignPassiveIncomeEur": "0.00",
+    "spanishSavingsIncomeEur": "0.00",
+    "ssStatus": "standard"
+  },
+  "ceiling600k": {
+    "grossEmploymentIncomeEur": "600000.00",
+    "yearsNonResidentPrior": "5",
+    "foreignPassiveIncomeEur": "0.00",
+    "spanishSavingsIncomeEur": "0.00",
+    "ssStatus": "standard"
+  },
+  "exec700k": {
+    "grossEmploymentIncomeEur": "700000.00",
+    "yearsNonResidentPrior": "5",
+    "foreignPassiveIncomeEur": "50000.00",
+    "spanishSavingsIncomeEur": "0.00",
+    "ssStatus": "standard"
+  },
+  "ineligible4y": {
+    "grossEmploymentIncomeEur": "100000.00",
+    "yearsNonResidentPrior": "4",
+    "foreignPassiveIncomeEur": "0.00",
+    "spanishSavingsIncomeEur": "0.00",
+    "ssStatus": "standard"
+  }
+});
 
-  const stateTax = Math.max(0, calcBracketTax(baseGeneral, stateScale) - calcBracketTax(minimoPersonal, stateScale));
-  const regionTax = Math.max(0, calcBracketTax(baseGeneral, regScale) - calcBracketTax(minimoPersonal, regScale));
-  const savingsTax = calcBracketTax(foreignPassive, SAVINGS_SCALE);
+  const DEFAULT_EVAL_DATE = '2026-06-01';
 
-  const irpfTax = Math.round(stateTax + regionTax + savingsTax);
-  const irpfNet = Math.max(0, totalIncome - irpfTax - socialSec);
-  const irpfEffRate = totalIncome > 0 ? (irpfTax / totalIncome) * 100 : 0;
+  function createDefaultRuntimeState() {
+    return { ...DEFAULTS };
+  }
 
-  // Positive annualDiff means Beckham saves money vs Standard IRPF.
-  const annualDiff = irpfTax - beckhamTax;
-  const sixYearDiff = annualDiff * 6;
-
-  return {
-    gross,
-    foreignPassive,
-    totalIncome,
-    socialSec,
-    beckhamTax,
-    beckhamNet,
-    beckhamEffRate,
-    irpfTax,
-    irpfNet,
-    irpfEffRate,
-    annualDiff,
-    sixYearDiff
-  };
-}
-
-function findBreakEven(options = {}) {
-  const opts = {
-    foreignPassive: Math.max(0, Math.round(Number(options.foreignPassive) || 0)),
-    region: REGIONS.includes(options.region) ? options.region : 'madrid',
-    hasChild: Boolean(options.hasChild),
-    ssExempt: Boolean(options.ssExempt)
-  };
-
-  const atMin = evaluateRegime(15000, opts);
-  if (atMin.annualDiff > 0) return 0; // Beckham wins immediately (e.g. high foreign passive income)
-
-  let cross = null;
-  for (let g = 16000; g <= 600000; g += 1000) {
-    if (evaluateRegime(g, opts).annualDiff >= 0) {
-      cross = g;
-      break;
+  function normalizeOutputVal(v) {
+    if (typeof v === 'bigint') {
+      const n = Number(v);
+      return Number.isSafeInteger(n) ? n : v.toString();
     }
+    return v;
   }
-  if (cross === null) return null;
 
-  // Refine to €100 resolution
-  for (let g = Math.max(15000, cross - 1000); g <= cross; g += 100) {
-    if (evaluateRegime(g, opts).annualDiff >= 0) {
-      return g;
+  function evaluate(input, options) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) {
+      return { ok: false, reason: 'invalid-input', errorField: null, errors: [] };
     }
+    const evalDate = (options && Object.prototype.hasOwnProperty.call(options, 'evaluationDate') && options.evaluationDate !== undefined)
+      ? options.evaluationDate
+      : DEFAULT_EVAL_DATE;
+
+    const res = engine.evaluate(input, { evaluationDate: evalDate });
+    if (!res || !res.actionsAllowed) {
+      const firstErr = Array.isArray(res?.errors) && res.errors.length ? res.errors[0] : null;
+      return {
+        ok: false,
+        reason: res?.reason || firstErr?.code || 'validation-error',
+        errorField: res?.errorField || firstErr?.field || (res?.reason === 'invalid-evaluation-date' ? 'evaluationDate' : null),
+        errors: res?.errors || []
+      };
+    }
+
+    const out = {
+      ok: true,
+      ruleSetId: res.snapshot.ruleSetId,
+      evaluationDate: res.snapshot.evaluationDate
+    };
+    for (const [k, v] of Object.entries(res.snapshot.outputs || {})) {
+      out[k] = normalizeOutputVal(v);
+    }
+    return out;
   }
-  return cross;
-}
 
-function computeComparison(config) {
-  const cfg = normalizeConfig(config);
-  const current = evaluateRegime(cfg.grossSalary, cfg);
-  const breakEvenGross = findBreakEven(cfg);
-
-  const chartMin = 25000;
-  const chartMax = cfg.grossSalary > 200000 ? 750000 : 200000;
-  const chartStep = chartMax > 200000 ? 15000 : 5000;
-
-  const points = [];
-  for (let g = chartMin; g <= chartMax; g += chartStep) {
-    points.push(evaluateRegime(g, cfg));
-  }
-  if (points[points.length - 1].gross !== chartMax) {
-    points.push(evaluateRegime(chartMax, cfg));
+  function evaluateRuntimeWithDrafts(state, drafts, options) {
+    const merged = { ...(state || DEFAULTS), ...(drafts || {}) };
+    return evaluate(merged, options);
   }
 
-  let status = 'even';
-  if (current.annualDiff > 500) status = 'beckham';
-  else if (current.annualDiff < -500) status = 'irpf';
+  function isValidStateV2(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
+    for (const k of Object.keys(DEFAULTS)) {
+      if (!Object.prototype.hasOwnProperty.call(raw, k)) return false;
+      if (typeof raw[k] !== 'string' && typeof raw[k] !== 'number') return false;
+    }
+    return evaluate(raw).ok === true;
+  }
 
-  const inspected = evaluateRegime(cfg.inspectGross, cfg);
-
-  return {
-    config: cfg,
-    current,
-    inspected,
-    breakEvenGross,
-    status,
-    chartMin,
-    chartMax,
-    points
-  };
-}
-
-if (typeof module !== 'undefined') {
-  module.exports = {
-    REGIONS,
-    BECKHAM_CAP,
-    normalizeConfig,
-    evaluateRegime,
-    findBreakEven,
-    computeComparison
-  };
-}
+  return Object.freeze({
+    LAW_META,
+    STORAGE_KEYS,
+    DEFAULTS,
+    PRESETS,
+    DEFAULT_EVAL_DATE,
+    createDefaultRuntimeState,
+    isValidStateV2,
+    compute: evaluate,
+    computeEsBeckhamLaw: evaluate,
+    evaluateRuntimeWithDrafts
+  });
+});

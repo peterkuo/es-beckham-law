@@ -1,0 +1,68 @@
+{
+  "slug": "es-beckham-law",
+  "region": "ES",
+  "modelFamily": "M11",
+  "defaultLang": "es",
+  "themeColor": "#b91c1c",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "Spain Beckham Law vs IRPF Calculator (2026)",
+  "displayNameZh": "西班牙貝克漢法案 vs IRPF 稅務試算 (2026)",
+  "shortName": "ES Beckham Law 2026",
+  "descriptionEn": "Calculate Spain's Beckham Law special expat tax regime (Art. 93 LIRPF: 24% up to €600k, 47% above, 5-year prior non-residency check, 6-year savings, 0% foreign passive income) vs. 2026 ordinary IRPF offline.",
+  "langs": ["es", "en", "zh-TW"],
+  "presets": {
+    "expat100k": {
+      "grossEmploymentIncomeEur": "100000.00",
+      "yearsNonResidentPrior": "5",
+      "foreignPassiveIncomeEur": "0.00",
+      "spanishSavingsIncomeEur": "0.00",
+      "ssStatus": "standard"
+    },
+    "ceiling600k": {
+      "grossEmploymentIncomeEur": "600000.00",
+      "yearsNonResidentPrior": "5",
+      "foreignPassiveIncomeEur": "0.00",
+      "spanishSavingsIncomeEur": "0.00",
+      "ssStatus": "standard"
+    },
+    "exec700k": {
+      "grossEmploymentIncomeEur": "700000.00",
+      "yearsNonResidentPrior": "5",
+      "foreignPassiveIncomeEur": "50000.00",
+      "spanishSavingsIncomeEur": "0.00",
+      "ssStatus": "standard"
+    },
+    "ineligible4y": {
+      "grossEmploymentIncomeEur": "100000.00",
+      "yearsNonResidentPrior": "4",
+      "foreignPassiveIncomeEur": "0.00",
+      "spanishSavingsIncomeEur": "0.00",
+      "ssStatus": "standard"
+    }
+  },
+  "directoryNames": {
+    "en": "ES Beckham Law vs IRPF",
+    "zh-TW": "西班牙貝克漢法案試算",
+    "zh-CN": "西班牙贝克汉姆法案试算",
+    "ja": "スペイン・ベッカム法税額比較",
+    "ko": "스페인 베컴법 vs IRPF 계산기",
+    "es": "Ley Beckham vs IRPF (España)",
+    "pt": "Lei Beckham vs IRPF (Espanha)",
+    "fr": "Loi Beckham vs IRPF (Espagne)",
+    "de": "Beckham-Gesetz vs. IRPF (Spanien)",
+    "it": "Legge Beckham vs IRPF (Spagna)",
+    "ru": "Закон Бекхэма vs IRPF (Испания)",
+    "tr": "Beckham Yasası ve IRPF (İspanya)",
+    "ar": "قانون بيكهام مقابل IRPF (إسبانيا)",
+    "hi": "स्पेन बेकहम कानून बनाम IRPF",
+    "bn": "স্পেন বেকহ্যাম আইন বনাম IRPF",
+    "id": "Hukum Beckham vs IRPF (Spanyol)",
+    "vi": "Luật Beckham vs IRPF (Tây Ban Nha)",
+    "th": "กฎหมายเบ็คแฮม vs IRPF (สเปน)"
+  },
+  "lawScopeZh": "西班牙貝克漢法案（Art. 93 LIRPF / Ley 28/2022：€600k 以下 24%、以上 47%、5 年非居民資格門檻、6 個課稅年度、海外被動所得 0% 免稅、西班牙儲蓄所得 19%–30%）與 2026 一般累進 IRPF 之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "西班牙貝克漢法案 Art. 93 LIRPF 2026 即時試算、5 年資格檢核、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（貝克漢稅額、年度節稅、資格／有效稅率）與完整明細",
+  "phoneReasonZh": "行動裝置快速檢核西班牙貝克漢法案 5 年非居民資格與 24%/47% 稅負對照",
+  "desktopReasonZh": "桌面瀏覽器核對 Art. 93 LIRPF 條文、€600,000 門檻、6 年累計節稅與列印存檔"
+}

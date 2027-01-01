@@ -1,0 +1,64 @@
+{
+  "version": "1.2.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "ES-EUR-BECKHAM: Strict non-negative EUR parser (0.00..10000000.00, 2 decimal places / cents, ungrouped, unsigned)",
+      "regional": true
+    },
+    "grossEmploymentIncomeEurField": {
+      "kind": "field",
+      "basis": "Annual gross employment income in EUR (0.00..10000000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "yearsNonResidentPriorField": {
+      "kind": "field",
+      "basis": "Prior tax years non-resident in Spain (integer 0..50; >=5 required under Art. 93 LIRPF / Ley 28/2022)",
+      "regional": true
+    },
+    "foreignPassiveIncomeEurField": {
+      "kind": "field",
+      "basis": "Foreign passive income in EUR (0.00..10000000.00; 0% under Beckham, 19%-30% under ordinary IRPF)",
+      "regional": true
+    },
+    "spanishSavingsIncomeEurField": {
+      "kind": "field",
+      "basis": "Spanish-source savings income in EUR (0.00..10000000.00; 19%-30% under both regimes)",
+      "regional": true
+    },
+    "ssStatusField": {
+      "kind": "field",
+      "basis": "Spanish Seguridad Social status enum (standard / exempt)",
+      "regional": true
+    },
+    "fiveYearEligibilityCliff": {
+      "kind": "boundary",
+      "basis": "Art. 93.1.a LIRPF (Ley 28/2022): >= 5 prior non-resident tax years required",
+      "regional": true
+    },
+    "sixHundredThousandBracketCliff": {
+      "kind": "boundary",
+      "basis": "Art. 93.2.e LIRPF: 24% up to €600,000.00, 47% on excess above €600,000.00",
+      "regional": true
+    }
+  }
+}
